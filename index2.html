@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPARKLINVEST — Simulateur Investisseur</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg:       #156082;
+    --bg-dark:  #0e4a63;
+    --surface:  #F1F8FB;
+    --surface2: #ddeef5;
+    --border:   #c2dce8;
+    --accent:   #E97132;
+    --accent-l: #FFD4A3;
+    --accent-d: #c45a1e;
+    --p1:       #156082;
+    --p1-l:     #d0eaf5;
+    --green:    #0e7a5c;
+    --green-l:  #d1fae5;
+    --red:      #c0392b;
+    --red-l:    #fde8e8;
+    --text:     #0f2d3d;
+    --sub:      #1e4a5f;
+    --muted:    #4a7a8a;
+    --light:    #7aaabb;
+    --text-inv: #F1F8FB;
+    --mono:     'JetBrains Mono', monospace;
+    --sans:     'Atkinson Hyperlegible', Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text-inv);
+    font-family: var(--sans);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  #app { max-width: 880px; margin: 0 auto; padding: 36px 20px 24px; }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: 32px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255,255,255,0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .footer-copy  { font-size: 11px; color: rgba(241,248,251,0.55); }
+  .footer-brand { font-size: 11px; color: var(--accent-l); font-weight: 700; letter-spacing: 0.08em; }
+
+  /* ── HEADER ── */
+  .hd-tag   { font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent-l); margin-bottom: 10px; font-family: var(--mono); }
+  .hd-title { font-size: 28px; font-weight: 800; color: var(--text-inv); line-height: 1.15; margin-bottom: 8px; }
+  .hd-sub   { font-size: 13px; color: rgba(241,248,251,0.65); margin-bottom: 32px; }
+
+  /* ── SELECTOR CARDS ── */
+  .selectors { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 28px; }
+  @media(max-width:600px){ .selectors { grid-template-columns: 1fr; } }
+
+  .sel-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  .sel-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+  .btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 6px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-l); }
+  .btn.active {
+    background: var(--accent-l);
+    border-color: var(--accent);
+    color: var(--accent-d);
+    box-shadow: 0 1px 4px rgba(233,113,50,0.2);
+  }
+  .btn .btn-tag { display: block; font-size: 8px; color: var(--light); margin-top: 2px; font-weight: 500; }
+  .btn.active .btn-tag { color: var(--accent); opacity: 0.85; }
+  .btn.stress.active  { background: var(--red-l); border-color: #e08080; color: var(--red); }
+  .btn.stress.active .btn-tag { color: var(--red); }
+  .btn.high.active    { background: var(--green-l); border-color: #5dbfa0; color: var(--green); }
+  .btn.high.active .btn-tag { color: var(--green); }
+
+  /* ── TICKET BREAKDOWN ── */
+  .ticket-breakdown {
+    margin-top: 14px;
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .tb-bar { height: 6px; border-radius: 3px; margin-bottom: 12px; display: flex; overflow: hidden; gap: 2px; }
+  .tb-bar-cap  { background: var(--p1); width: 5%; border-radius: 3px 0 0 3px; }
+  .tb-bar-pret { background: var(--accent); flex: 1; border-radius: 0 3px 3px 0; }
+  .tb-items { display: flex; width: 100%; gap: 10px; }
+  .tb-item { flex: 1; }
+  .tb-item-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 3px; font-weight: 600; }
+  .tb-item-val   { font-size: 13px; font-weight: 700; font-family: var(--mono); }
+  .tb-item-pct   { font-size: 10px; color: var(--light); margin-top: 2px; }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: rgba(255,255,255,0.2); margin: 0 0 24px; }
+
+  /* ── KPI ROW ── */
+  .kpi-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 20px; }
+  @media(max-width:600px){ .kpi-row { grid-template-columns: repeat(2,1fr); } }
+
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  .kpi.gold {
+    background: var(--accent-l);
+    border-color: var(--accent);
+    box-shadow: 0 2px 8px rgba(233,113,50,0.2);
+  }
+  .kpi-l { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; font-weight: 700; }
+  .kpi-v { font-size: 22px; font-weight: 800; font-family: var(--mono); color: var(--text); }
+  .kpi.gold .kpi-v { color: var(--accent-d); }
+  .kpi-s { font-size: 10px; color: var(--light); margin-top: 4px; }
+
+  /* ── SECTION TITLE ── */
+  .sec-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  /* ── PHASE TIMELINE ── */
+  .timeline {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  .tl-track-wrap { position: relative; margin-bottom: 8px; }
+  .tl-track {
+    position: relative;
+    height: 24px;
+    background: var(--surface2);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .tl-phase1 {
+    position: absolute; left: 0; top: 0; height: 100%;
+    background: linear-gradient(90deg, #156082, #1e85b0);
+    border-radius: 12px 0 0 12px;
+    transition: width 0.4s;
+    display: flex; align-items: center; padding-left: 12px; overflow: hidden;
+  }
+  .tl-phase1-label { font-size: 10px; font-weight: 700; color: white; white-space: nowrap; }
+  .tl-phase2 {
+    position: absolute; top: 0; height: 100%;
+    background: linear-gradient(90deg, #FFD4A3, #E97132);
+    transition: left 0.4s, width 0.4s;
+    display: flex; align-items: center; justify-content: flex-end; padding-right: 12px; overflow: hidden;
+  }
+  .tl-phase2-label { font-size: 10px; font-weight: 700; color: white; white-space: nowrap; }
+
+  .tl-markers { position: relative; height: 38px; margin-top: 4px; }
+  .tl-marker  { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .tl-marker-dot   { width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--surface); }
+  .tl-marker-label { font-size: 9px; font-weight: 700; white-space: nowrap; text-align: center; line-height: 1.2; }
+  .tl-marker-sub   { font-size: 8px; color: var(--light); white-space: nowrap; }
+
+  .phases-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+  @media(max-width:500px){ .phases-row { grid-template-columns: 1fr; } }
+
+  .phase-box { border-radius: 12px; padding: 16px 18px; }
+  .phase-box.p1 { background: var(--p1-l); border: 1px solid #9fd0e8; }
+  .phase-box.p2 { background: #fff4e8; border: 1px solid var(--accent); }
+
+  .phase-header { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .phase-icon   { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .phase-box.p1 .phase-icon { background: var(--p1); }
+  .phase-box.p2 .phase-icon { background: var(--accent); }
+  .phase-name { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .phase-box.p1 .phase-name { color: var(--p1); }
+  .phase-box.p2 .phase-name { color: var(--accent-d); }
+
+  .phase-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(0,0,0,0.07); }
+  .phase-item:last-child { border-bottom: none; }
+  .phase-item-label { font-size: 11px; color: var(--sub); }
+  .phase-item-val   { font-size: 12px; font-weight: 700; font-family: var(--mono); }
+  .phase-box.p1 .phase-item-val { color: var(--p1); }
+  .phase-box.p2 .phase-item-val { color: var(--accent-d); }
+
+  /* ── WATERFALL ── */
+  .waterfall {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .wf-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 14px; border-radius: 10px; margin-bottom: 4px; transition: background 0.1s;
+  }
+  .wf-row:hover { background: var(--surface2); }
+  .wf-left  { display: flex; align-items: center; gap: 12px; }
+  .wf-icon  { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .wf-label { font-size: 13px; font-weight: 600; color: var(--text); }
+  .wf-sub   { font-size: 10px; color: var(--light); margin-top: 2px; }
+  .wf-right { text-align: right; }
+  .wf-amount{ font-size: 15px; font-weight: 700; font-family: var(--mono); }
+  .wf-net   { font-size: 10px; color: var(--light); margin-top: 2px; font-family: var(--mono); }
+
+  .wf-divider { height: 1px; background: var(--border); margin: 10px 0; }
+
+  .wf-total {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 18px;
+    background: var(--accent-l);
+    border: 1.5px solid var(--accent);
+    border-radius: 12px;
+    margin-top: 8px;
+  }
+  .wf-total-left    { display: flex; align-items: center; gap: 12px; }
+  .wf-total-icon    { width: 42px; height: 42px; background: var(--accent); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .wf-total-label   { font-size: 14px; font-weight: 800; color: var(--accent-d); }
+  .wf-total-sub     { font-size: 10px; color: var(--accent-d); opacity: 0.75; margin-top: 3px; }
+  .wf-total-amount  { font-size: 24px; font-weight: 900; font-family: var(--mono); color: var(--accent-d); }
+  .wf-total-multiple{ font-size: 11px; color: var(--accent-d); opacity: 0.8; margin-top: 3px; text-align: right; font-family: var(--mono); }
+
+  /* ── NOTE FISCALE ── */
+  .tax-note {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 2;
+  }
+
+  /* ── STRESS BANNER ── */
+  #stress-banner {
+    display: none;
+    background: var(--red-l);
+    border: 1px solid #e08080;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--red);
+    margin-bottom: 16px;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="hd-tag">SPARKLINVEST · IFZA FZ-LLC · Structure 5/95</div>
+  <div class="hd-title">Simulateur Investisseur<br><span style="color:var(--accent)">Club Villa Jungle 2</span></div>
+  <div style="height:20px"></div>
+
+  <!-- SELECTEURS -->
+  <div class="selectors">
+
+    <!-- TICKET -->
+    <div class="sel-card">
+      <div class="sel-label">➤ Ticket d'entrée</div>
+      <div class="btn-group" id="grp-ticket">
+        <button class="btn" data-val="40000" onclick="select('ticket',40000,this)">40 000 USD</button>
+        <button class="btn active" data-val="80000" onclick="select('ticket',80000,this)">80 000 USD</button>
+        <button class="btn" data-val="120000" onclick="select('ticket',120000,this)">120 000 USD</button>
+      </div>
+      <div class="ticket-breakdown">
+        <div style="width:100%">
+          <div class="tb-bar">
+            <div class="tb-bar-cap" id="tb-bar-cap" style="width:5%"></div>
+            <div class="tb-bar-pret"></div>
+          </div>
+          <div class="tb-items">
+            <div class="tb-item">
+              <div class="tb-item-label">● Actions (capital)</div>
+              <div class="tb-item-val" id="tb-cap" style="color:var(--blue)">4 000 USD</div>
+              <div class="tb-item-pct">5% du ticket</div>
+            </div>
+            <div class="tb-item">
+              <div class="tb-item-label">● Prêt actionnaire</div>
+              <div class="tb-item-val" id="tb-pret" style="color:var(--accent)">76 000 USD</div>
+              <div class="tb-item-pct">95% du ticket</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DURÉE -->
+    <div class="sel-card">
+      <div class="sel-label">➤ Horizon d'investissement</div>
+      <div class="btn-group" id="grp-duree">
+        <button class="btn" data-val="10" onclick="select('duree',10,this)">10 ans</button>
+        <button class="btn active" data-val="12" onclick="select('duree',12,this)">12 ans</button>
+        <button class="btn" data-val="15" onclick="select('duree',15,this)">15 ans</button>
+      </div>
+      <div style="margin-top:12px;padding:10px 12px;background:var(--surface2);border-radius:8px;font-size:10px;color:var(--muted);line-height:1.7;">
+        Projection non contractuelle, issue du compte prévisionnel d'exploitation de la villa. Tout investissement immobilier comporte un risque de perte en capital.
+      </div>
+    </div>
+
+    <!-- RENDEMENT -->
+    <div class="sel-card">
+      <div class="sel-label">➤ Rendement moyen net distribué / an</div>
+      <div class="btn-group" id="grp-rdt">
+        <button class="btn" data-val="8" onclick="select('rdt',8,this)">8%
+          <span class="btn-tag">Base case</span>
+        </button>
+        <button class="btn active" data-val="10" onclick="select('rdt',10,this)">10%
+          <span class="btn-tag">Objectif</span>
+        </button>
+        <button class="btn high" data-val="12" onclick="select('rdt',12,this)">12%
+          <span class="btn-tag">High case</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- CESSION -->
+    <div class="sel-card">
+      <div class="sel-label">➤ Prix de cession</div>
+      <div class="btn-group" id="grp-cess">
+        <button class="btn" data-val="100" onclick="select('cess',100,this)">100%
+          <span class="btn-tag">Nominal</span>
+        </button>
+        <button class="btn active" data-val="125" onclick="select('cess',125,this)">125%
+          <span class="btn-tag">+20% PV nette</span>
+        </button>
+        <button class="btn high" data-val="150" onclick="select('cess',150,this)">150%
+          <span class="btn-tag">+40% PV nette</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- STRESS BANNER -->
+  <div id="stress-banner">⚠️ Scénario de stress — Perte en capital possible à la cession.</div>
+
+  <!-- KPI -->
+  <div class="kpi-row" id="kpi-row"></div>
+
+  <!-- TIMELINE PHASES -->
+  <div class="timeline">
+    <div class="sec-title">➤ Chronologie de l'investissement</div>
+    <div class="tl-track-wrap">
+      <div class="tl-track">
+        <div class="tl-phase1" id="tl-p1"><span class="tl-phase1-label" id="tl-p1-label"></span></div>
+        <div class="tl-phase2" id="tl-p2"><span class="tl-phase2-label" id="tl-p2-label"></span></div>
+      </div>
+      <div class="tl-markers">
+        <div class="tl-marker" style="left:0;transform:none;">
+          <div class="tl-marker-dot" style="background:#156082"></div>
+          <div class="tl-marker-label" style="color:#156082">Année<br>0</div>
+          <div class="tl-marker-sub">Souscription</div>
+        </div>
+        <div class="tl-marker" id="tl-sz-marker">
+          <div class="tl-marker-dot" style="background:#E97132"></div>
+          <div class="tl-marker-label" id="tl-sz" style="color:#E97132">⚡ Année<br>N</div>
+          <div class="tl-marker-sub">Solde Zéro</div>
+        </div>
+        <div class="tl-marker" id="tl-end-marker" style="right:0;left:auto;transform:none;align-items:flex-end;">
+          <div class="tl-marker-dot" style="background:#7aaabb"></div>
+          <div class="tl-marker-label" id="tl-end" style="color:#4a7a8a">Année<br>N</div>
+          <div class="tl-marker-sub">Cession</div>
+        </div>
+      </div>
+    </div>
+    <div class="phases-row">
+      <div class="phase-box p1">
+        <div class="phase-header">
+          <div class="phase-icon" style="background:transparent;color:var(--p1);border:2px solid var(--p1);font-size:14px;font-weight:700">1</div>
+          <div class="phase-name">Phase 1 — Remboursement Capital</div>
+        </div>
+        <div id="p1-details"></div>
+      </div>
+      <div class="phase-box p2">
+        <div class="phase-header">
+          <div class="phase-icon" style="background:transparent;color:var(--accent);border:2px solid var(--accent);font-size:14px;font-weight:700">2</div>
+          <div class="phase-name">Phase 2 — Prime de Prêt Actionnaire</div>
+        </div>
+        <div id="p2-details"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WATERFALL -->
+  <div class="waterfall">
+    <div class="sec-title">➤ Récapitulatif Investisseur — Retour Total</div>
+    <div id="waterfall"></div>
+  </div>
+
+  <!-- NOTE FISCALE -->
+  <div class="tax-note" id="tax-note"></div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-copy">Document non contractuel. Tout investissement immobilier comporte un risque de perte en capital.</div>
+    <div class="footer-brand">© 2026 SPARKLINVEST</div>
+  </div>
+
+</div>
+
+<script>
+const PFU   = 31.4;
+const PRIME = 60;    // % du prêt
+const SF    = 20;    // success fee % PV nette
+
+let params = { ticket: 80000, duree: 12, rdt: 10, cess: 125 };
+
+function select(key, val, btn) {
+  params[key] = val;
+  const grp = btn.closest('.btn-group');
+  grp.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function tri(cfs) {
+  let r = 0.1;
+  for (let i = 0; i < 400; i++) {
+    let npv = 0, d = 0;
+    cfs.forEach((c, t) => {
+      const disc = Math.pow(1 + r, t);
+      npv += c / disc;
+      d   -= t * c / (disc * (1 + r));
+    });
+    if (Math.abs(d) < 1e-12) break;
+    const r2 = r - npv / d;
+    if (Math.abs(r2 - r) < 1e-8) { r = r2; break; }
+    r = isFinite(r2) ? r2 : r * 0.5;
+  }
+  return r;
+}
+
+const usd = n => {
+  const abs = Math.abs(n);
+  const sign = n < 0 ? '−\u202F' : '';
+  return sign + new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(abs);
+};
+const pct = n => (n >= 0 ? '+' : '') + (n * 100).toFixed(1) + '%';
+const pctPlain = n => (n * 100).toFixed(1) + '%';
+
+function render() {
+  const { ticket, duree, rdt, cess } = params;
+
+  const capital   = ticket * 0.05;
+  const pret      = ticket * 0.95;
+  const fluxInv   = ticket * (rdt / 100);    // flux net annuel par investisseur
+
+  // Phase 1 : remboursement prêt
+  const szExact   = pret / fluxInv;           // durée exacte Phase 1 en années
+  const szYear    = Math.ceil(szExact);        // année entière du Solde Zéro
+  const szOk      = szYear <= duree;
+
+  // Prime
+  const primeDue  = pret * (PRIME / 100);
+  let primePayee  = 0;
+  let primeRestante = 0;
+
+  if (szOk) {
+    // Flux restants après Phase 1 (excédent année Solde Zéro + années suivantes)
+    const excedentSZ = fluxInv * szYear - pret; // excédent sur l'année SZ
+    const annesPhase2 = duree - szYear;
+    const fluxTotalPhase2 = excedentSZ + annesPhase2 * fluxInv;
+    primePayee    = Math.min(primeDue, fluxTotalPhase2);
+    primeRestante = Math.max(0, primeDue - primePayee);
+  }
+
+  // Cession
+  const produitCession = ticket * (cess / 100);
+  const pvNette        = produitCession - ticket;
+  const successFeeAmt  = pvNette > 0 ? pvNette * (SF / 100) : 0;
+
+  // Capital prêt restant à la cession
+  const capRestCession = szOk ? 0 : Math.max(0, pret - fluxInv * duree);
+
+  // Boni de liquidation
+  // IMPORTANT : la prime restante NON versée n'est PAS due à la cession
+  // Elle n'est pas déduite du boni (condition suspensive non réalisée)
+  const boni = produitCession - capRestCession - successFeeAmt - capital;
+
+  // Fiscalité
+  const pvImp       = Math.max(0, boni - capital);
+  const impotBoni   = pvImp * (PFU / 100);
+  const impotPrime  = primePayee * (PFU / 100);
+  const boniNet     = boni - impotBoni;
+  const primeNet    = primePayee - impotPrime;
+
+  // Cash-flows pour TRI — construction année par année rigoureuse
+  const cfB = [-ticket], cfN = [-ticket];
+
+  // On recalcule la prime restante année par année pour le TRI
+  let primeLeftTRI = szOk ? primeDue : 0;
+  const capitalPresteInitial = pret;
+
+  // Construire chaque année sauf la dernière
+  for (let t = 1; t < duree; t++) {
+    let fB = 0, fN = 0;
+
+    if (!szOk || t < szYear) {
+      // Phase 1 pure : remboursement capital → non taxable
+      fB = fluxInv;
+      fN = fluxInv;
+
+    } else if (t === szYear) {
+      // Année Solde Zéro : fin Phase 1 + début Phase 2
+      const capitalRestantAvantSZ = capitalPresteInitial - fluxInv * (szYear - 1);
+      const capitalCeSoir  = capitalRestantAvantSZ; // = solde final
+      const primeExcedent  = fluxInv - capitalCeSoir;
+      const primeVersee    = Math.min(primeExcedent, primeLeftTRI);
+      primeLeftTRI -= primeVersee;
+      fB = capitalCeSoir + primeVersee;
+      fN = capitalCeSoir + primeVersee * (1 - PFU / 100);
+
+    } else {
+      // Phase 2 : prime ou rien
+      if (primeLeftTRI > 0) {
+        const primeVersee = Math.min(fluxInv, primeLeftTRI);
+        primeLeftTRI -= primeVersee;
+        fB = primeVersee;
+        fN = primeVersee * (1 - PFU / 100);
+      } else {
+        // Prime épuisée → plus de distribution annuelle
+        fB = 0;
+        fN = 0;
+      }
+    }
+
+    cfB.push(fB);
+    cfN.push(fN);
+  }
+
+  // Dernière année : flux annuel (selon phase) + produit de cession
+  let lastB = 0, lastN = 0;
+  if (!szOk || duree < szYear) {
+    // Encore en Phase 1
+    lastB = fluxInv;
+    lastN = fluxInv; // non taxable
+  } else if (duree === szYear) {
+    // Solde Zéro exactement la dernière année
+    const capitalRestantAvantSZ = capitalPresteInitial - fluxInv * (szYear - 1);
+    const primeExcedent  = fluxInv - capitalRestantAvantSZ;
+    const primeVersee    = Math.min(primeExcedent, primeLeftTRI);
+    primeLeftTRI -= primeVersee;
+    lastB = capitalRestantAvantSZ + primeVersee;
+    lastN = capitalRestantAvantSZ + primeVersee * (1 - PFU / 100);
+  } else {
+    // Phase 2
+    if (primeLeftTRI > 0) {
+      const primeVersee = Math.min(fluxInv, primeLeftTRI);
+      primeLeftTRI -= primeVersee;
+      lastB = primeVersee;
+      lastN = primeVersee * (1 - PFU / 100);
+    } else {
+      lastB = 0;
+      lastN = 0;
+    }
+  }
+
+  // Ajouter le produit de cession
+  cfB.push(lastB + capRestCession + capital + boni);
+  cfN.push(lastN + capRestCession + capital + boniNet);
+
+  const triBrut  = tri(cfB);
+  const triNet   = tri(cfN);
+  const totBrut  = cfB.slice(1).reduce((a, b) => a + b, 0);
+  const totNet   = cfN.slice(1).reduce((a, b) => a + b, 0);
+  const multiple = totNet / ticket;
+
+  // ── TICKET BREAKDOWN
+  const usdShort = n => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
+  document.getElementById('tb-cap').textContent  = usdShort(capital);
+  document.getElementById('tb-pret').textContent = usdShort(pret);
+  document.getElementById('tb-cap').style.color  = '#156082';
+  document.getElementById('tb-pret').style.color = '#E97132';
+
+  // ── STRESS BANNER
+  const banner = document.getElementById('stress-banner');
+  banner.style.display = cess < 100 ? 'block' : 'none';
+  if (cess < 100) banner.textContent = '⚠️ Scénario stress — Perte partielle en capital à la cession possible.';
+
+  // ── KPI
+  const kpiData = [
+    { l: 'TRI annuel avant impôt',  v: pctPlain(triBrut), s: 'Avant fiscalité',    gold: true },
+    { l: 'TRI annuel après impôts', v: pctPlain(triNet),  s: 'PFU 31,4%',          gold: true },
+    { l: 'Total net encaissé',      v: usd(totNet), s: 'Sur ' + duree + ' ans', gold: false },
+  ];
+  document.getElementById('kpi-row').innerHTML = kpiData.map(k => `
+    <div class="kpi ${k.gold ? 'gold' : ''}">
+      <div class="kpi-l">${k.l}</div>
+      <div class="kpi-v">${k.v}</div>
+      <div class="kpi-s">${k.s}</div>
+    </div>`).join('');
+
+  // ── TIMELINE
+  const p1w = szOk ? (szYear / duree * 100) : 100;
+  const p2w = szOk ? ((duree - szYear) / duree * 100) : 0;
+  document.getElementById('tl-p1').style.width = p1w + '%';
+  document.getElementById('tl-p2').style.left  = p1w + '%';
+  document.getElementById('tl-p2').style.width = p2w + '%';
+  document.getElementById('tl-p1-label').textContent = p1w > 25 ? `Phase 1 — ${szOk ? szYear : duree} ans` : '';
+  document.getElementById('tl-p2-label').textContent = p2w > 20 ? `Phase 2 — ${duree - szYear} ans` : '';
+  document.getElementById('tl-sz').innerHTML = szOk ? `⚡ Année<br>${szYear}` : '⚠️ Hors<br>horizon';
+  document.getElementById('tl-end').innerHTML = `Année<br>${duree}`;
+  
+  const szMarker = document.getElementById('tl-sz-marker');
+  szMarker.style.left = p1w + '%';
+  szMarker.style.display = szOk ? 'flex' : 'none';
+  
+  // Masquer marqueur end si trop proche du SZ (< 15% de distance)
+  const endMarker = document.getElementById('tl-end-marker');
+  endMarker.style.display = (p2w < 15 && szOk) ? 'none' : 'flex';
+
+  document.getElementById('p1-details').innerHTML = [
+    ['Flux annuels distribués', usd(fluxInv)],
+    ['Durée Phase 1', szOk ? `${szYear} ans` : `${duree} ans (incomplet)`],
+    ['Capital remboursé', usd(szOk ? pret : fluxInv * duree)],
+    ['Imposition', '0 % — retour de capital'],
+  ].map(([l,v]) => `<div class="phase-item"><span class="phase-item-label">${l}</span><span class="phase-item-val">${v}</span></div>`).join('');
+
+  document.getElementById('p2-details').innerHTML = szOk ? [
+    ['Déclenchement', `An ${szYear} ⚡`],
+    ['Prime totale due', usd(primeDue)],
+    ['Perçue pendant exploitation', usd(primePayee)],
+    ['Non versée (annulée cession)', usd(primeRestante)],
+  ].map(([l,v], i) => `<div class="phase-item"><span class="phase-item-label">${l}</span><span class="phase-item-val" style="${i===3?'color:#9ca3af;text-decoration:line-through':''}">${v}</span></div>`).join('') :
+  `<div class="phase-item"><span class="phase-item-label" style="color:var(--muted);font-size:11px;line-height:1.6">Solde Zéro non atteint dans l'horizon.<br>Prime de prêt actionnaire non exigible.</span></div>`;
+
+  // ── WATERFALL
+  const mkIcon = (letter, bg) => `<div style="width:36px;height:36px;border-radius:10px;background:${bg};display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:white">${letter}</div>`;
+
+  const wfRows = [
+    { icon: mkIcon('C', '#156082'), bg:'#d0eaf5', label:'Remboursement capital', sub:'Phase 1 — Non imposable (retour de capital)', amount: szOk ? pret : fluxInv * duree, net: null, color:'#156082', plus: true },
+    { icon: mkIcon('P', '#E97132'), bg:'#FFD4A3', label:'Prime de prêt actionnaire', sub: szOk ? `PFU 31,4% appliqué — Impôt : ${usd(impotPrime)}${primeRestante > 0 ? ` · ${usd(primeRestante)} annulés à la cession` : ''}` : 'Non due — Solde Zéro non atteint dans l\'horizon', amount: primePayee, net: szOk && primePayee > 0 ? primeNet : null, color:'#c45a1e', plus: szOk && primePayee > 0 },
+    { icon: mkIcon('S', '#c0392b'), bg:'#fde8e8', label:`Success Fee ${SF}%`, sub: pvNette > 0 ? `20% × PV nette ${usd(pvNette)} — Charge société` : 'Non applicable (absence de plus-value)', amount: successFeeAmt > 0 ? -successFeeAmt : 0, net: null, color: pvNette > 0 ? '#c0392b' : '#7aaabb', plus: false },
+    { icon: mkIcon('B', '#c45a1e'), bg:'#FFD4A3', label:'Boni de liquidation', sub: pvImp > 0 ? `PFU 31,4% appliqué — Impôt : ${usd(impotBoni)}` : 'Boni nul ou perte', amount: boni, net: boniNet, color: boni > 0 ? '#c45a1e' : '#c0392b', plus: boni > 0 },
+    { icon: mkIcon('A', '#0e7a5c'), bg:'#d0eaf5', label:'Retour capital social', sub:'Actions (5% du ticket) — Non imposable', amount: capital, net: null, color:'#156082', plus: true },
+  ];
+
+  const wfHtml = wfRows.map(r => `
+    <div class="wf-row">
+      <div class="wf-left">
+        ${r.icon}
+        <div>
+          <div class="wf-label">${r.label}</div>
+          <div class="wf-sub">${r.sub}</div>
+        </div>
+      </div>
+      <div class="wf-right">
+        <div class="wf-amount" style="color:${r.color}">${r.amount < 0 || (!r.plus && r.amount > 0) ? '− ' : ''}${usd(Math.abs(r.amount))}</div>
+        ${r.net !== null && r.amount > 0 ? `<div class="wf-net">net : ${usd(r.net)}</div>` : ''}
+      </div>
+    </div>`).join('') +
+  `<div class="wf-divider"></div>
+   <div class="wf-total">
+     <div class="wf-total-left">
+       ${mkIcon('T', '#E97132').replace('36px', '42px').replace('14px', '20px')}
+       <div>
+         <div class="wf-total-label">TOTAL NET ENCAISSÉ</div>
+         <div class="wf-total-sub">Après PFU 31,4% · Sur ${duree} ans · Pour ${usd(ticket)} investis</div>
+       </div>
+     </div>
+     <div>
+       <div class="wf-total-amount">${usd(totNet)}</div>
+       <div class="wf-total-multiple">Multiple × ${multiple.toFixed(2)} · TRI après impôts ${pctPlain(triNet)}</div>
+     </div>
+   </div>`;
+  document.getElementById('waterfall').innerHTML = wfHtml;
+
+  // ── NOTE FISCALE
+  document.getElementById('tax-note').innerHTML = `
+    <strong style="color:var(--text)">Fiscalité applicable · </strong>
+    <strong style="color:#156082">Remb. capital</strong> : 0% (retour de capital, non imposable) ·
+    <strong style="color:#c45a1e">Prime de prêt actionnaire</strong> : PFU 31,4% (30% IR + 17,2% PS) ·
+    <strong style="color:#c45a1e">Boni de liquidation</strong> : PFU 31,4% sur (boni − prix d'acquisition des actions) ·
+    <strong style="color:#c0392b">Success Fee</strong> : charge de la société, non imposable pour l'investisseur
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
